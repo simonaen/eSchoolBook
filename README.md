@@ -2,6 +2,16 @@
 
 Web-based electronic school book application.
 
+## UI showcase
+
+| Login | Teacher dashboard |
+| --- | --- |
+| <img src="docs/screenshots/login.png" width="480" alt="eSchoolBook login page"> | <img src="docs/screenshots/teacher-dashboard.png" width="480" alt="Teacher dashboard showing subject and students"> |
+
+| Principal teachers view | School admin subjects view |
+| --- | --- |
+| <img src="docs/screenshots/principal-teachers.png" width="480" alt="Principal view listing teachers"> | <img src="docs/screenshots/school-admin-subjects.png" width="480" alt="School admin view for managing subjects and teachers"> |
+
 ## Run locally
 
 The app has an Angular 8 frontend, an ASP.NET Core 3.0 API, and a PostgreSQL
