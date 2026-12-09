@@ -1,0 +1,42 @@
+services:
+  db:
+    image: postgres:12
+    environment:
+      POSTGRES_DB: eSchoolBook
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5434:5432"
+    volumes:
+      - eschoolbook-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d eSchoolBook"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: ./server
+    platform: linux/amd64
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ESCHOOLBOOK_ENV_CONNECTION_STRING: "Host=db;Port=5432;Database=eSchoolBook;Username=postgres;Password=postgres"
+      ESCHOOLBOOK_ENV_JWT: "${ESCHOOLBOOK_ENV_JWT:?Set ESCHOOLBOOK_ENV_JWT before starting Docker Compose}"
+    ports:
+      - "5001:5000"
+
+  client:
+    build:
+      context: ./client
+    platform: linux/amd64
+    depends_on:
+      - api
+    ports:
+      - "4200:4200"
+
+volumes:
+  eschoolbook-data:
