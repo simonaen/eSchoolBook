@@ -3,6 +3,7 @@ using System;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using NetTopologySuite.Geometries;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 using SchoolBook.BusinessLogicLayer.DTOs.Enums;
 using SchoolBook.DataAccessLayer;
@@ -279,11 +280,11 @@ namespace SchoolBook.Migrations
                     b.Property<string>("Address")
                         .HasColumnType("text");
 
+                    b.Property<Point>("Location")
+                        .HasColumnType("geometry(Point,4326)");
+
                     b.Property<string>("Name")
                         .HasColumnType("text");
-
-                    b.Property<int>("Number")
-                        .HasColumnType("integer");
 
                     b.HasKey("Id");
 

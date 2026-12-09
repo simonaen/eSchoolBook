@@ -10,11 +10,11 @@ options below.
 
 ### Option 1: Run on macOS
 
-Install the .NET Core 3.0 SDK, PostgreSQL, Node.js 10.x, and npm 6. Start
-PostgreSQL, then create a database named `eSchoolBook`. In pgAdmin, connect to
-your local server, right-click **Databases**, choose **Create > Database...**,
-enter `eSchoolBook` as the database name, and save. If `psql` is installed, you
-can create it from a terminal instead:
+Install the .NET Core 3.0 SDK, PostgreSQL with the PostGIS extension, Node.js
+10.x, and npm 6. Start PostgreSQL, then create a database named `eSchoolBook`.
+In pgAdmin, connect to your local server, right-click **Databases**, choose
+**Create > Database...**, enter `eSchoolBook` as the database name, and save.
+If `psql` is installed, you can create it from a terminal instead:
 
 ```sh
 psql -U postgres -c 'CREATE DATABASE "eSchoolBook";'

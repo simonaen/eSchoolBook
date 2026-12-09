@@ -100,6 +100,10 @@ namespace SchoolBook.DataAccessLayer
                 .HasOne(c => c.School)
                 .WithMany(s => s.Classes)
                 .IsRequired();
+
+            builder.Entity<School>()
+                .Property(s => s.Location)
+                .HasColumnType("geometry(Point,4326)");
             
             /* Unique constraints configuration */
             builder.Entity<SchoolUser>()

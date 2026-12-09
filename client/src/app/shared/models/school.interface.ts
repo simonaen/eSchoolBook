@@ -1,5 +1,5 @@
 export interface School {
     id: string;
     name: string;
-    number: string;
+    address: string;
 }

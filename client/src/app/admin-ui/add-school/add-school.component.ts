@@ -13,7 +13,6 @@ import {Router} from "@angular/router";
 export class AddSchoolComponent implements OnInit {
     schoolForm = new FormGroup({
         name: new FormControl('', [Validators.required]),
-        number: new FormControl('', [Validators.min(1), Validators.max(999)]),
         address: new FormControl('', [Validators.required])
     });
 

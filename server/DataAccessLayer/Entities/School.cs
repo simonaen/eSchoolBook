@@ -1,6 +1,7 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
+using NetTopologySuite.Geometries;
 
 namespace SchoolBook.DataAccessLayer.Entities
 {
@@ -11,9 +12,9 @@ namespace SchoolBook.DataAccessLayer.Entities
 
         public string Name { get; set; }
 
-        public int Number { get; set; }
-
         public string Address { get; set; }
+
+        public Point Location { get; set; }
         
         public ICollection<Class> Classes { get; set; }
     }
