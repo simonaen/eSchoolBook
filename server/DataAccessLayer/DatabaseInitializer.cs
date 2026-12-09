@@ -271,7 +271,6 @@ namespace SchoolBook.DataAccessLayer
             var defaultSchool = new School
             {
                 Name = "Test School",
-                Number = 0,
                 Address = "Somewhere in Sofia"
             };
             _ctx.Schools.Add(defaultSchool);

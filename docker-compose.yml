@@ -1,6 +1,6 @@
 services:
   db:
-    image: postgres:12
+    image: postgis/postgis:12-3.5
     environment:
       POSTGRES_DB: eSchoolBook
       POSTGRES_USER: postgres

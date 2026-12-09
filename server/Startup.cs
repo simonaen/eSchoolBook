@@ -52,7 +52,9 @@ namespace SchoolBook
             //Database connection
             services.AddDbContext<SchoolBookContext>(cfg =>
             {
-                cfg.UseNpgsql(Environment.GetEnvironmentVariable("ESCHOOLBOOK_ENV_CONNECTION_STRING"));
+                cfg.UseNpgsql(
+                    Environment.GetEnvironmentVariable("ESCHOOLBOOK_ENV_CONNECTION_STRING"),
+                    options => options.UseNetTopologySuite());
             });
             
             //Automapper
