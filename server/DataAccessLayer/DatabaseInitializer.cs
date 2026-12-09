@@ -53,6 +53,7 @@ namespace SchoolBook.DataAccessLayer
             await SeedUserAdmin();
             SeedGrades();
             SeedSubjects();
+            _ctx.SaveChanges();
             SeedSchool();
             SeedClass();
             await SeedSchoolUsers();
@@ -88,7 +89,6 @@ namespace SchoolBook.DataAccessLayer
 
             _logger.LogDebug("Student Seeded");
 
-
             _logger.LogDebug("Start Seeding Teacher...");
             if (_ctx.Teachers.FirstOrDefault() == null)
             {
@@ -103,7 +103,6 @@ namespace SchoolBook.DataAccessLayer
                     School = _ctx.Schools.FirstOrDefault()
                 };
 
-
                 var account = await CreateAspUser(teacher, RoleTypes.Teacher);
                 var someClass = _ctx.Classes.FirstOrDefault();
 
@@ -117,6 +116,7 @@ namespace SchoolBook.DataAccessLayer
             }
 
             _logger.LogDebug("Teacher Seeded");
+            await SeedTestSchoolTeachers();
 
             _logger.LogDebug("Start Seeding Parent...");
             if (_ctx.Parents.FirstOrDefault() == null)
@@ -298,7 +298,7 @@ namespace SchoolBook.DataAccessLayer
 
         private void SeedSchool()
         {
-            if (_ctx.Schools.FirstOrDefault() != null)
+            if (_ctx.Schools.Any(school => school.Name == "Test School"))
             {
                 return;
             }
@@ -332,6 +332,116 @@ namespace SchoolBook.DataAccessLayer
             _ctx.SaveChanges();
         }
 
+        private async Task SeedTestSchoolTeachers()
+        {
+            var filepath = Path.Combine(_webHost.ContentRootPath,
+                "DataAccessLayer/teachers-test-school.json");
+            var teachersJson = File.ReadAllText(filepath);
+            var teachers =
+                JsonConvert.DeserializeObject<ICollection<TestTeacherSeed>>(teachersJson);
+
+            if (teachers == null || teachers.Count == 0)
+            {
+                throw new InvalidDataException("Teacher definitions file is empty or invalid.");
+            }
+
+            if (teachers.Any(teacher =>
+                    string.IsNullOrWhiteSpace(teacher.Name) ||
+                    string.IsNullOrWhiteSpace(teacher.Pin) ||
+                    string.IsNullOrWhiteSpace(teacher.School) ||
+                    string.IsNullOrWhiteSpace(teacher.Subject)) ||
+                teachers.Select(teacher => teacher.Pin).Distinct().Count() != teachers.Count ||
+                teachers.Select(teacher => teacher.Subject).Distinct().Count() != teachers.Count)
+            {
+                throw new InvalidDataException("Teacher definitions must have names, unique PINs, and unique subjects.");
+            }
+
+            Teacher firstTeacher = null;
+            foreach (var teacherSeed in teachers)
+            {
+                var school = _ctx.Schools.FirstOrDefault(item => item.Name == teacherSeed.School);
+                if (school == null)
+                {
+                    throw new InvalidDataException(
+                        $"Teacher '{teacherSeed.Name}' references unknown school '{teacherSeed.School}'.");
+                }
+
+                var subjects = _ctx.Subjects
+                    .Where(subject => subject.Name == teacherSeed.Subject)
+                    .ToList();
+                if (subjects.Count == 0)
+                {
+                    throw new InvalidDataException(
+                        $"Teacher '{teacherSeed.Name}' references unknown subject '{teacherSeed.Subject}'.");
+                }
+
+                var teacher = _ctx.Teachers.FirstOrDefault(item => item.Pin == teacherSeed.Pin);
+                if (teacher == null)
+                {
+                    if (_ctx.SchoolUsers.Any(item => item.Pin == teacherSeed.Pin))
+                    {
+                        throw new InvalidDataException(
+                            $"Teacher PIN '{teacherSeed.Pin}' is already used by another school user.");
+                    }
+
+                    var nameParts = teacherSeed.Name.Split(
+                        new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+                    if (nameParts.Length < 2)
+                    {
+                        throw new InvalidDataException(
+                            $"Teacher '{teacherSeed.Name}' must include a first and last name.");
+                    }
+
+                    teacher = new Teacher
+                    {
+                        FirstName = nameParts[0],
+                        LastName = string.Join(" ", nameParts.Skip(1)),
+                        Pin = teacherSeed.Pin,
+                        School = school
+                    };
+
+                    var account = await CreateAspUser(teacher, RoleTypes.Teacher);
+                    if (account == null)
+                    {
+                        throw new InvalidOperationException(
+                            $"Unable to create an account for teacher '{teacherSeed.Name}'.");
+                    }
+
+                    teacher.User = account;
+                    teacher.Id = account.Id;
+                    _ctx.Teachers.Add(teacher);
+                }
+                else
+                {
+                    teacher.School = school;
+                }
+
+                firstTeacher = firstTeacher ?? teacher;
+                foreach (var subject in subjects)
+                {
+                    var relationshipExists = _ctx.TeachersToSubjects.Any(item =>
+                        item.TeacherId == teacher.Id && item.SubjectId == subject.Id);
+                    if (!relationshipExists)
+                    {
+                        teacher.Subjects.Add(new TeacherToSubject
+                        {
+                            Teacher = teacher,
+                            Subject = subject
+                        });
+                    }
+                }
+            }
+
+            var classWithoutTeacher = _ctx.Classes.FirstOrDefault(item =>
+                item.SchoolId == firstTeacher.School.Id && item.ClassTeacher == null);
+            if (classWithoutTeacher != null)
+            {
+                classWithoutTeacher.ClassTeacher = firstTeacher;
+            }
+
+            _logger.LogInformation("Seeded test-school teachers from {TeacherFile}.", filepath);
+        }
+
         private async Task<User> CreateAspUser(SchoolUser schoolUser, RoleTypes role)
         {
             var accountRegister = new FullRegisterInputModel
@@ -342,6 +452,17 @@ namespace SchoolBook.DataAccessLayer
                 RoleName = role.ToString()
             };
             return await _accountService.Register(accountRegister);
+        }
+
+        private class TestTeacherSeed
+        {
+            public string Name { get; set; }
+
+            public string Pin { get; set; }
+
+            public string School { get; set; }
+
+            public string Subject { get; set; }
         }
     }
 }
