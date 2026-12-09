@@ -104,6 +104,10 @@ namespace SchoolBook.DataAccessLayer
             builder.Entity<School>()
                 .Property(s => s.Location)
                 .HasColumnType("geometry(Point,4326)");
+
+            builder.Entity<School>()
+                .HasIndex(s => s.ArcGisObjectId)
+                .IsUnique();
             
             /* Unique constraints configuration */
             builder.Entity<SchoolUser>()

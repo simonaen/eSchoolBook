@@ -9,6 +9,8 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+using NetTopologySuite.Geometries;
 using SchoolBook.BusinessLogicLayer.DTOs.Enums;
 using SchoolBook.BusinessLogicLayer.DTOs.InputModels;
 using SchoolBook.BusinessLogicLayer.Interfaces;
@@ -54,6 +56,7 @@ namespace SchoolBook.DataAccessLayer
             SeedGrades();
             SeedSubjects();
             SeedSchool();
+            SeedSofiaSchools();
             SeedClass();
             await SeedSchoolUsers();
             _repositories.SaveChanges();
@@ -310,6 +313,80 @@ namespace SchoolBook.DataAccessLayer
             };
             _ctx.Schools.Add(defaultSchool);
             _ctx.SaveChanges();
+        }
+
+        private void SeedSofiaSchools()
+        {
+            _logger.LogInformation("Start Seeding Sofia Schools...");
+
+            var filepath = Path.Combine(_webHost.ContentRootPath,
+                "DataAccessLayer/schools-sofia.geojson");
+            var geoJson = JObject.Parse(File.ReadAllText(filepath));
+            var features = geoJson["features"] as JArray;
+            if (features == null)
+            {
+                throw new InvalidDataException("Sofia schools GeoJSON has no features array.");
+            }
+
+            var schoolsBySourceId = _ctx.Schools
+                .Where(school => school.ArcGisObjectId.HasValue)
+                .ToDictionary(school => school.ArcGisObjectId.Value);
+            var inserted = 0;
+            var updated = 0;
+
+            foreach (var feature in features)
+            {
+                var properties = feature["properties"] as JObject;
+                var geometry = feature["geometry"] as JObject;
+                var objectId = (int?)properties?["objectid"];
+                var name = (string)properties?["fullname"];
+                var coordinates = geometry?["coordinates"] as JArray;
+
+                if (!objectId.HasValue || string.IsNullOrWhiteSpace(name) ||
+                    (string)geometry?["type"] != "Point" || coordinates == null ||
+                    coordinates.Count != 2)
+                {
+                    throw new InvalidDataException("Sofia schools GeoJSON contains an invalid school feature.");
+                }
+
+                var longitude = coordinates[0].Value<double>();
+                var latitude = coordinates[1].Value<double>();
+                if (double.IsNaN(longitude) || double.IsInfinity(longitude) ||
+                    double.IsNaN(latitude) || double.IsInfinity(latitude) ||
+                    longitude < -180 || longitude > 180 ||
+                    latitude < -90 || latitude > 90)
+                {
+                    throw new InvalidDataException(
+                        $"Sofia school {objectId.Value} has invalid coordinates.");
+                }
+
+                School school;
+                if (schoolsBySourceId.TryGetValue(objectId.Value, out school))
+                {
+                    updated++;
+                }
+                else
+                {
+                    school = new School
+                    {
+                        Id = Guid.NewGuid().ToString(),
+                        ArcGisObjectId = objectId.Value
+                    };
+                    schoolsBySourceId.Add(objectId.Value, school);
+                    _ctx.Schools.Add(school);
+                    inserted++;
+                }
+
+                school.Name = name;
+                school.Address = (string)properties["fulladdress"];
+                school.Website = (string)properties["hyperlink"];
+                school.Type = (int?)properties["schooltype"];
+                school.Location = new Point(longitude, latitude) { SRID = 4326 };
+            }
+
+            _logger.LogInformation(
+                "End Seeding Sofia Schools. Inserted: {Inserted}; updated: {Updated}",
+                inserted, updated);
         }
 
         private void SeedClass()

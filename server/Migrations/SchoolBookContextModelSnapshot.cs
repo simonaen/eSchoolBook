@@ -280,13 +280,25 @@ namespace SchoolBook.Migrations
                     b.Property<string>("Address")
                         .HasColumnType("text");
 
+                    b.Property<int?>("ArcGisObjectId")
+                        .HasColumnType("integer");
+
                     b.Property<Point>("Location")
                         .HasColumnType("geometry(Point,4326)");
 
                     b.Property<string>("Name")
                         .HasColumnType("text");
 
+                    b.Property<int?>("Type")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Website")
+                        .HasColumnType("text");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("ArcGisObjectId")
+                        .IsUnique();
 
                     b.ToTable("Schools");
                 });
@@ -395,43 +407,43 @@ namespace SchoolBook.Migrations
                     b.HasData(
                         new
                         {
-                            Id = "df52dcbe-5295-4b23-9a46-6f0bb3506143",
+                            Id = "dfb00420-f2b8-483f-a047-eb9c084d3f2d",
                             GradeYear = 1,
                             Name = "Български език и литература"
                         },
                         new
                         {
-                            Id = "759ad1c7-d32d-48c7-934a-0f88094fb967",
+                            Id = "51c257a4-8747-4975-a123-4fd70ee430f3",
                             GradeYear = 1,
                             Name = "Математика"
                         },
                         new
                         {
-                            Id = "fa286b3e-0dc5-4969-8fe2-f1d86c655e21",
+                            Id = "0b44e358-e333-4c76-96a5-c945dcf7cdeb",
                             GradeYear = 1,
                             Name = "Околен свят"
                         },
                         new
                         {
-                            Id = "09b08752-dd73-4bee-bf0d-ec8bda382de1",
+                            Id = "7183a530-c2ca-4e1c-8e43-83b35cc4a806",
                             GradeYear = 1,
                             Name = "Музика"
                         },
                         new
                         {
-                            Id = "b1af4545-7cf0-4af2-b930-00753b5f02ca",
+                            Id = "c06f20a7-d712-42b7-a0d7-66cf4205577b",
                             GradeYear = 2,
                             Name = "Български език и литература"
                         },
                         new
                         {
-                            Id = "0500b5f9-660e-4281-8b9c-6155ab12e30a",
+                            Id = "47f18f2b-fb92-4359-a1af-40fcfa6feaec",
                             GradeYear = 2,
                             Name = "Математика"
                         },
                         new
                         {
-                            Id = "c4317d70-e215-448c-b34a-ac35c9a91335",
+                            Id = "e14ecb32-20dc-459e-9478-5d3e1d6b7afc",
                             GradeYear = 2,
                             Name = "Английски език"
                         });

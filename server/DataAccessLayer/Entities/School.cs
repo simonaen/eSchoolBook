@@ -14,6 +14,12 @@ namespace SchoolBook.DataAccessLayer.Entities
 
         public string Address { get; set; }
 
+        public string Website { get; set; }
+
+        public int? Type { get; set; }
+
+        public int? ArcGisObjectId { get; set; }
+
         public Point Location { get; set; }
         
         public ICollection<Class> Classes { get; set; }
