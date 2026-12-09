@@ -52,6 +52,7 @@ namespace SchoolBook.DataAccessLayer
             await SeedRoles();
             await SeedUserAdmin();
             SeedGrades();
+            SeedSubjects();
             SeedSchool();
             SeedClass();
             await SeedSchoolUsers();
@@ -259,6 +260,40 @@ namespace SchoolBook.DataAccessLayer
             }
 
             _logger.LogInformation("End Seeding Grades...");
+        }
+
+        private void SeedSubjects()
+        {
+            _logger.LogInformation("Start Seeding Subjects...");
+
+            var filepath = Path.Combine(_webHost.ContentRootPath,
+                "DataAccessLayer/subjects-bg.json");
+            var subjectsJson = File.ReadAllText(filepath);
+            var subjects =
+                JsonConvert.DeserializeObject<ICollection<Subject>>(subjectsJson);
+            if (subjects == null)
+            {
+                throw new InvalidDataException("Subject definitions file is empty or invalid.");
+            }
+
+            var existingSubjects = new HashSet<(int GradeYear, string Name)>(
+                _ctx.Subjects
+                    .Select(subject => new { subject.GradeYear, subject.Name })
+                    .ToList()
+                    .Select(subject => (subject.GradeYear, subject.Name)));
+
+            foreach (var subject in subjects)
+            {
+                if (!existingSubjects.Add((subject.GradeYear, subject.Name)))
+                {
+                    continue;
+                }
+
+                subject.Id = Guid.NewGuid().ToString();
+                _ctx.Subjects.Add(subject);
+            }
+
+            _logger.LogInformation("End Seeding Subjects...");
         }
 
         private void SeedSchool()
