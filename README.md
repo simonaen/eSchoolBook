@@ -35,10 +35,10 @@ Start the API:
 cd server
 dotnet tool restore
 dotnet ef database update
-ASPNETCORE_ENVIRONMENT=Development dotnet run --no-launch-profile -- --urls=http://localhost:5000
+ASPNETCORE_ENVIRONMENT=Development dotnet run --no-launch-profile -- --urls=http://localhost:5001
 ```
 
-Keep this terminal open. The API listens on `http://localhost:5000`, which is
+Keep this terminal open. The API listens on `http://localhost:5001`, which is
 the URL configured in the Angular development environment. On startup, the API
 seeds the initial roles, admin user, and sample school data.
 
@@ -62,7 +62,8 @@ docker compose up --build
 
 Compose starts PostgreSQL, applies migrations, seeds the sample data, and
 starts the API and frontend. Open <http://localhost:4200/>. The API is
-available at <http://localhost:5000/>.
+available at <http://localhost:5001/>; port 5001 on your Mac maps to port 5000
+inside the API container.
 
 To connect pgAdmin to the Docker database, register a server with host
 `localhost`, port `5434`, database `eSchoolBook`, username `postgres`, and
@@ -85,8 +86,9 @@ as `UserSettings:Password` in `server/appsettings.json`.
   `ESCHOOLBOOK_ENV_JWT` exactly matches `JwtSettings:Secret` in
   `server/appsettings.json`.
 - If the frontend cannot reach the API, verify the API is listening on port
-  `5000`; the frontend's development API URL is set in
+  `5001`; the frontend's development API URL is set in
   `client/src/environments/environment.ts`.
-- On macOS, check which PostgreSQL port is listening with
+- On macOS, check that the API port is free with
+  `lsof -nP -iTCP:5001 -sTCP:LISTEN`. Check which PostgreSQL port is listening with
   `pg_isready -h 127.0.0.1 -p 5432`. For the Docker setup, pgAdmin connects to
   host port `5434`; the API connects to the database container on port `5432`.

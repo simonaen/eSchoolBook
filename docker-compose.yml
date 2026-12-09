@@ -27,7 +27,7 @@ services:
       ESCHOOLBOOK_ENV_CONNECTION_STRING: "Host=db;Port=5432;Database=eSchoolBook;Username=postgres;Password=postgres"
       ESCHOOLBOOK_ENV_JWT: "${ESCHOOLBOOK_ENV_JWT:?Set ESCHOOLBOOK_ENV_JWT before starting Docker Compose}"
     ports:
-      - "5000:5000"
+      - "5001:5000"
 
   client:
     build:
