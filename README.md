@@ -61,7 +61,7 @@ docker compose up --build
 ```
 
 Compose starts PostgreSQL, applies migrations, seeds the sample data, and
-starts the API and frontend. Open <http://localhost:4200/>. The API is
+starts the API and frontend. Open <http://localhost:4200/auth/login>. The API is
 available at <http://localhost:5001/>; port 5001 on your Mac maps to port 5000
 inside the API container.
 
