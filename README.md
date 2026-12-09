@@ -77,15 +77,6 @@ delete that database data).
 The seeded admin account is `admin@eschoolbook.bg`; its password is configured
 as `UserSettings:Password` in `server/appsettings.json`.
 
-### School data
-
-The bundled `server/DataAccessLayer/schools-sofia.geojson` is a snapshot of
-the public [Sofia Municipality schools layer](https://arcgis.sofia.bg/arcgis/rest/services/School_AllPublic/Schools_AllPublic/MapServer/0/query?where=1%3D1&outFields=*&returnGeometry=true&outSR=4326&f=geojson),
-downloaded on 2026-12-09. On startup, the API imports and updates schools by
-their ArcGIS object ID. `Type` stores the source `schooltype` code and is null
-where the source has no type. Review the municipality's data-use terms and
-attribution requirements before redistributing this data.
-
 ### Troubleshooting
 
 - If the API cannot connect to PostgreSQL, check that PostgreSQL is running,
